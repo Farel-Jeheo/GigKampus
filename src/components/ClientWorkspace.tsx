@@ -266,31 +266,17 @@ export const ClientWorkspace: React.FC<{ onOpenAuth: () => void }> = ({ onOpenAu
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       {/* Workspace Header */}
       <div className="bg-gradient-to-r from-[#131D35] to-[#111827] border border-slate-800 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          {activeClient.avatarUrl ? (
-            <img
-              src={activeClient.avatarUrl}
-              alt={activeClient.nama}
-              referrerPolicy="no-referrer"
-              className="w-12 h-12 rounded-full object-cover border border-slate-700 shrink-0"
-            />
-          ) : (
-            <div className="w-12 h-12 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-sm font-bold text-blue-300 shrink-0">
-              {activeClient.nama.slice(0, 2).toUpperCase()}
-            </div>
-          )}
-          <div>
-            <p className="text-xs font-semibold text-blue-400">Workspace Klien UMKM</p>
-            <h1 className="text-2xl font-bold text-white mt-0.5">
-              {activeClient.nama} · {activeClient.namaUsaha}
-            </h1>
-            <p className="text-xs text-slate-400 mt-1">
-              {activeClient.lokasi} · {activeClient.jenisUsaha} · Batas budget platform{' '}
-              <span className="font-mono tabular-nums text-slate-300">
-                {formatRupiah(config.budgetMin)} – {formatRupiah(config.budgetMax)}
-              </span>
-            </p>
-          </div>
+        <div>
+          <p className="text-xs font-semibold text-blue-400">Workspace Klien UMKM</p>
+          <h1 className="text-2xl font-bold text-white mt-0.5">
+            {activeClient.nama} · {activeClient.namaUsaha}
+          </h1>
+          <p className="text-xs text-slate-400 mt-1">
+            {activeClient.lokasi} · {activeClient.jenisUsaha} · Batas budget platform{' '}
+            <span className="font-mono tabular-nums text-slate-300">
+              {formatRupiah(config.budgetMin)} – {formatRupiah(config.budgetMax)}
+            </span>
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -809,19 +795,7 @@ export const ClientWorkspace: React.FC<{ onOpenAuth: () => void }> = ({ onOpenAu
                             key={freelancer.id}
                             className="p-4 bg-[#0B1120] border border-slate-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-700"
                           >
-                            <div className="flex items-start gap-3.5">
-                              {freelancer.avatarUrl ? (
-                                <img
-                                  src={freelancer.avatarUrl}
-                                  alt={freelancer.nama}
-                                  referrerPolicy="no-referrer"
-                                  className="w-11 h-11 rounded-full object-cover border border-slate-700 shrink-0 mt-0.5"
-                                />
-                              ) : (
-                                <div className="w-11 h-11 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-xs font-bold text-blue-300 shrink-0 mt-0.5">
-                                  {freelancer.nama.slice(0, 2).toUpperCase()}
-                                </div>
-                              )}
+                            <div>
                               <div className="space-y-1">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <p className="text-sm font-bold text-white">{freelancer.nama}</p>

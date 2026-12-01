@@ -14,6 +14,13 @@ import {
 } from 'lucide-react';
 import { useGigKampus } from '../context/GigKampusContext';
 import { UserRole } from '../types/gigkampus';
+import {
+  staticDirectGoogleLogin,
+  staticLoginGooglePassword,
+  staticRegisterGoogle,
+  staticRequestOtp,
+  staticVerifyOtp,
+} from '../utils/localAuthFallback';
 import { ActiveRoute } from './Navbar';
 
 interface AuthModalProps {
@@ -145,19 +152,41 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNavigate,
     setErrorMsg(null);
   };
 
+  const tryServerJson = async (url: string, body: unknown) => {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json') || res.status === 404 || res.status === 405) {
+        return null;
+      }
+      const data = await res.json();
+      return { ok: res.ok, data };
+    } catch {
+      return null;
+    }
+  };
+
   // Register using Google Email + Password ONLY
   const handleGoogleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/register-google', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: googleEmail, password: googlePassword }),
+      const serverRes = await tryServerJson('/api/auth/register-google', {
+        email: googleEmail,
+        password: googlePassword,
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = serverRes
+        ? serverRes.ok
+          ? { ok: true as const, ...serverRes.data }
+          : { ok: false as const, error: serverRes.data?.error || 'Gagal mendaftar.' }
+        : await staticRegisterGoogle(googleEmail, googlePassword);
+
+      if (!data.ok) {
         setErrorMsg(data.error || 'Gagal mendaftar.');
         return;
       }
@@ -171,7 +200,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNavigate,
       onNavigate(logged.role === 'freelancer' ? 'freelancer' : 'klien');
       resetAndClose();
     } catch {
-      setErrorMsg('Koneksi ke server autentikasi gagal.');
+      setErrorMsg('Gagal memproses pendaftaran akun.');
     } finally {
       setLoading(false);
     }
@@ -183,17 +212,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNavigate,
     setErrorMsg(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/login-google-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: googleEmail,
-          password: googlePassword,
-          preferRole: activeRoute === 'admin' ? 'admin' : undefined,
-        }),
+      const preferRole = activeRoute === 'admin' ? 'admin' : undefined;
+      const serverRes = await tryServerJson('/api/auth/login-google-password', {
+        email: googleEmail,
+        password: googlePassword,
+        preferRole,
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = serverRes
+        ? serverRes.ok
+          ? { ok: true as const, ...serverRes.data }
+          : { ok: false as const, error: serverRes.data?.error || 'Akun Google atau sandi salah.' }
+        : await staticLoginGooglePassword(googleEmail, googlePassword, preferRole);
+
+      if (!data.ok) {
         setErrorMsg(data.error || 'Akun Google atau sandi salah.');
         return;
       }
@@ -208,7 +239,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNavigate,
       onNavigate(logged.role === 'admin' ? 'admin' : logged.role === 'freelancer' ? 'freelancer' : 'klien');
       resetAndClose();
     } catch {
-      setErrorMsg('Koneksi ke server autentikasi gagal.');
+      setErrorMsg('Gagal memproses masuk akun.');
     } finally {
       setLoading(false);
     }
@@ -222,17 +253,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNavigate,
     setErrorMsg(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/google-direct', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: targetEmail,
-          name: preset?.name,
-          preferRole: !preset && activeRoute === 'admin' ? 'admin' : undefined,
-        }),
+      const preferRole = !preset && activeRoute === 'admin' ? 'admin' : undefined;
+      const serverRes = await tryServerJson('/api/auth/google-direct', {
+        email: targetEmail,
+        name: preset?.name,
+        preferRole,
       });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = serverRes
+        ? serverRes.ok
+          ? { ok: true as const, ...serverRes.data }
+          : { ok: false as const, error: serverRes.data?.error || 'Gagal masuk dengan Akun Google.' }
+        : staticDirectGoogleLogin(targetEmail, preset?.name, preferRole);
+
+      if (!data.ok) {
         setErrorMsg(data.error || 'Gagal masuk dengan Akun Google.');
         return;
       }
@@ -246,7 +279,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNavigate,
       onNavigate(logged.role === 'admin' ? 'admin' : logged.role === 'freelancer' ? 'freelancer' : 'klien');
       resetAndClose();
     } catch {
-      setErrorMsg('Koneksi ke server autentikasi gagal.');
+      setErrorMsg('Gagal masuk dengan Akun Google.');
     } finally {
       setLoading(false);
     }
@@ -257,13 +290,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNavigate,
     setErrorMsg(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/request-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
+      const serverRes = await tryServerJson('/api/auth/request-otp', { phone });
+      const data = serverRes
+        ? serverRes.ok
+          ? { ok: true as const, ...serverRes.data }
+          : { ok: false as const, error: serverRes.data?.error || 'Gagal mengirim OTP.' }
+        : staticRequestOtp(phone);
+
+      if (!data.ok) {
         setErrorMsg(data.error || 'Gagal mengirim OTP.');
         return;
       }
@@ -273,7 +307,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNavigate,
       setOtpInput('');
       setOtpStep('otp');
     } catch {
-      setErrorMsg('Koneksi ke server OTP gagal.');
+      setErrorMsg('Gagal mengirim kode OTP.');
     } finally {
       setLoading(false);
     }
@@ -283,13 +317,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onNavigate,
     setErrorMsg(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/verify-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone, code: otpInput }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
+      const serverRes = await tryServerJson('/api/auth/verify-otp', { phone, code: otpInput });
+      const data = serverRes
+        ? serverRes.ok
+          ? { ok: true as const, ...serverRes.data }
+          : { ok: false as const, error: serverRes.data?.error || 'Kode OTP tidak valid.' }
+        : staticVerifyOtp(phone, otpInput);
+
+      if (!data.ok) {
         setErrorMsg(data.error || 'Kode OTP tidak valid.');
         return;
       }

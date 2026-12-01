@@ -206,26 +206,6 @@ export const FreelancerWorkspace: React.FC<{ onOpenAuth: () => void }> = ({ onOp
     [payouts, activeFreelancer.id]
   );
 
-  const handleAvatarFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      showToast('Format foto profil harus PNG, JPG, atau WEBP.', 'error');
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      showToast('Ukuran foto profil maksimal 2 MB.', 'error');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        updateFreelancerProfile(activeFreelancer.id, { avatarUrl: reader.result });
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
   const handleKtmFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -294,33 +274,19 @@ export const FreelancerWorkspace: React.FC<{ onOpenAuth: () => void }> = ({ onOp
       <div className="bg-gradient-to-r from-[#131D35] to-[#111827] border border-slate-800 rounded-2xl p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Active Freelancer Identity */}
-          <div className="flex items-center gap-4 min-w-0">
-            {activeFreelancer.avatarUrl ? (
-              <img
-                src={activeFreelancer.avatarUrl}
-                alt={activeFreelancer.nama}
-                referrerPolicy="no-referrer"
-                className="w-12 h-12 rounded-full object-cover border border-slate-700 shrink-0"
-              />
-            ) : (
-              <div className="w-12 h-12 rounded-full bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-sm font-bold text-emerald-300 shrink-0">
-                {activeFreelancer.nama.slice(0, 2).toUpperCase()}
-              </div>
-            )}
-            <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="text-xs font-semibold text-emerald-400">Workspace Mahasiswa</span>
-                <span aria-hidden="true" className="text-slate-600">·</span>
-                <span className={`px-2 py-0.5 rounded border text-[11px] font-semibold ${verMeta.colorClass}`}>
-                  {verMeta.label}
-                </span>
-              </div>
-              <h1 className="text-2xl font-bold text-white truncate">{activeFreelancer.nama}</h1>
-              <p className="text-xs text-slate-400 truncate">
-                NIM {activeFreelancer.ktmNim || '-'} · {activeFreelancer.programStudi} (Sem {activeFreelancer.semester}) ·{' '}
-                {activeFreelancer.lokasi}
-              </p>
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="text-xs font-semibold text-emerald-400">Workspace Mahasiswa</span>
+              <span aria-hidden="true" className="text-slate-600">·</span>
+              <span className={`px-2 py-0.5 rounded border text-[11px] font-semibold ${verMeta.colorClass}`}>
+                {verMeta.label}
+              </span>
             </div>
+            <h1 className="text-2xl font-bold text-white truncate">{activeFreelancer.nama}</h1>
+            <p className="text-xs text-slate-400 truncate">
+              NIM {activeFreelancer.ktmNim || '-'} · {activeFreelancer.programStudi} (Sem {activeFreelancer.semester}) ·{' '}
+              {activeFreelancer.lokasi}
+            </p>
           </div>
 
           {/* Compact Controls: Availability Toggle + Clean Dropdown Switcher (Local View Only) */}
@@ -349,21 +315,9 @@ export const FreelancerWorkspace: React.FC<{ onOpenAuth: () => void }> = ({ onOp
                 type="button"
                 onClick={() => setSwitcherOpen((prev) => !prev)}
                 aria-expanded={switcherOpen}
-                className="inline-flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#0B1120] border border-slate-700 rounded-lg hover:border-blue-500/60 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-white bg-[#0B1120] border border-slate-700 rounded-lg hover:border-blue-500/60 transition-colors whitespace-nowrap shrink-0"
               >
-                {activeFreelancer.avatarUrl ? (
-                  <img
-                    src={activeFreelancer.avatarUrl}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                    className="w-5 h-5 rounded-full object-cover border border-slate-600"
-                  />
-                ) : (
-                  <span className="w-5 h-5 rounded-full bg-emerald-600/30 text-emerald-300 flex items-center justify-center text-[10px] font-bold">
-                    {activeFreelancer.nama.slice(0, 1).toUpperCase()}
-                  </span>
-                )}
-                <span>Ganti Freelancer</span>
+                <span>Ganti Freelancer ({activeFreelancer.nama})</span>
                 <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${switcherOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -396,25 +350,11 @@ export const FreelancerWorkspace: React.FC<{ onOpenAuth: () => void }> = ({ onOp
                               : 'hover:bg-[#1A243B] border border-transparent text-slate-300'
                           }`}
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            {f.avatarUrl ? (
-                              <img
-                                src={f.avatarUrl}
-                                alt={f.nama}
-                                referrerPolicy="no-referrer"
-                                className="w-8 h-8 rounded-full object-cover border border-slate-700 shrink-0"
-                              />
-                            ) : (
-                              <div className="w-8 h-8 rounded-full bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-xs font-bold text-emerald-300 shrink-0">
-                                {f.nama.slice(0, 2).toUpperCase()}
-                              </div>
-                            )}
-                            <div className="min-w-0">
-                              <p className="text-xs font-bold text-white truncate">{f.nama}</p>
-                              <p className="text-[11px] text-slate-400 font-mono tabular-nums truncate">
-                                NIM {f.ktmNim || '-'} · {fJobs} proyek
-                              </p>
-                            </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-white truncate">{f.nama}</p>
+                            <p className="text-[11px] text-slate-400 font-mono tabular-nums truncate">
+                              NIM {f.ktmNim || '-'} · {fJobs} proyek
+                            </p>
                           </div>
                           {isSelected && <Check className="w-4 h-4 text-blue-400 shrink-0" />}
                         </button>
@@ -1283,32 +1223,6 @@ export const FreelancerWorkspace: React.FC<{ onOpenAuth: () => void }> = ({ onOp
                 <p className="text-xs text-slate-400">
                   Ditampilkan ke UMKM saat memilih rekomendasi mahasiswa (minimal 1 kategori keahlian).
                 </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 p-3.5 bg-[#0B1120] border border-slate-800 rounded-xl">
-                {activeFreelancer.avatarUrl ? (
-                  <img
-                    src={activeFreelancer.avatarUrl}
-                    alt={activeFreelancer.nama}
-                    referrerPolicy="no-referrer"
-                    className="w-12 h-12 rounded-full object-cover border border-slate-700 shrink-0"
-                  />
-                ) : (
-                  <div className="w-12 h-12 rounded-full bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-sm font-bold text-emerald-300 shrink-0">
-                    {activeFreelancer.nama.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
-                <div className="flex-1 min-w-[200px] space-y-1">
-                  <label className="block text-xs font-semibold text-slate-300">
-                    Ganti Foto Profil (PNG / JPG maks. 2 MB)
-                  </label>
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={handleAvatarFileUpload}
-                    className="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#1A243B] file:text-slate-200 hover:file:bg-[#23304E]"
-                  />
-                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -20,33 +20,19 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
       <div className="bg-[#111827] border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
         <div className="px-6 py-4 border-b border-slate-800 flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            {freelancer.avatarUrl ? (
-              <img
-                src={freelancer.avatarUrl}
-                alt={freelancer.nama}
-                referrerPolicy="no-referrer"
-                className="w-12 h-12 rounded-full object-cover border border-slate-700 shrink-0"
-              />
-            ) : (
-              <div className="w-12 h-12 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-sm font-bold text-blue-300 shrink-0">
-                {freelancer.nama.slice(0, 2).toUpperCase()}
-              </div>
-            )}
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-xl font-bold text-white">{freelancer.nama}</h2>
-                {freelancer.statusVerifikasi === 'terverifikasi' && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
-                    <ShieldCheck className="w-4 h-4" />
-                    Mahasiswa Terverifikasi
-                  </span>
-                )}
-              </div>
-              <p className="text-sm text-slate-400 mt-0.5">
-                {freelancer.programStudi} (Semester {freelancer.semester}) · {freelancer.universitas}
-              </p>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-xl font-bold text-white">{freelancer.nama}</h2>
+              {freelancer.statusVerifikasi === 'terverifikasi' && (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+                  <ShieldCheck className="w-4 h-4" />
+                  Mahasiswa Terverifikasi
+                </span>
+              )}
             </div>
+            <p className="text-sm text-slate-400 mt-0.5">
+              {freelancer.programStudi} (Semester {freelancer.semester}) · {freelancer.universitas}
+            </p>
           </div>
           <button
             type="button"

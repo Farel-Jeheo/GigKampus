@@ -88,7 +88,6 @@ const ROLE_FEATURES = {
     ],
     personaTitle: 'Studi Kasus: Bu Ratna — Pemilik Kedai Kopi',
     personaSubtitle: 'Kedai Kopi Pagi Malang · Klojen',
-    personaAvatar: '/src/assets/images/avatar_ratna_umkm_1796112154815.jpg',
     personaDesc:
       'Sebelumnya kehilangan DP Rp150.000 karena freelancer dari grup chat menghilang. Kini dengan budget ~Rp250.000, brief jelas dan dana aman di escrow.',
     ctaLabel: 'Mulai Buat Brief UMKM',
@@ -115,7 +114,6 @@ const ROLE_FEATURES = {
     ],
     personaTitle: 'Studi Kasus: Farel — Mahasiswa Sistem Informasi',
     personaSubtitle: 'NIM 24083000103 · Terverifikasi KTM',
-    personaAvatar: '/src/assets/images/avatar_dina_mahasiswa_1796112154144.jpg',
     personaDesc:
       'Bisa mendesain di Canva dan menulis caption, namun bingung mencari klien. Kini mendapat proyek lokal Malang dengan bayaran pasti dan portofolio terverifikasi.',
     ctaLabel: 'Buka Workspace Mahasiswa',
@@ -362,18 +360,10 @@ export const LandingView: React.FC<LandingViewProps> = ({ onNavigate, onOpenAuth
               <p className="text-sm text-slate-300 leading-relaxed">{activeFeature.sub}</p>
             </div>
 
-            <div className="p-4 bg-[#0B1120]/80 border border-slate-800 rounded-xl space-y-3">
-              <div className="flex items-center gap-3">
-                <img
-                  src={activeFeature.personaAvatar}
-                  alt={activeFeature.personaTitle}
-                  referrerPolicy="no-referrer"
-                  className="w-11 h-11 rounded-full object-cover border border-slate-700 shrink-0"
-                />
-                <div>
-                  <p className="text-xs font-semibold text-amber-400">{activeFeature.personaTitle}</p>
-                  <p className="text-[11px] text-slate-400">{activeFeature.personaSubtitle}</p>
-                </div>
+            <div className="p-4 bg-[#0B1120]/80 border border-slate-800 rounded-xl space-y-2.5">
+              <div>
+                <p className="text-xs font-semibold text-amber-400">{activeFeature.personaTitle}</p>
+                <p className="text-[11px] text-slate-400">{activeFeature.personaSubtitle}</p>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">{activeFeature.personaDesc}</p>
             </div>
